@@ -663,7 +663,9 @@ public sealed class TmdbMetadataProvider : IMetadataProvider, IExternalIdPolicyP
         return type switch
         {
             "tv"         => await GetTvWithImagesAsync(id, ct).ConfigureAwait(false),
-            "collection" => await GetCollectionWithImagesAsync(int.Parse(id), ct).ConfigureAwait(false),
+            "collection" => int.TryParse(id, out var collectionId)
+                                ? await GetCollectionWithImagesAsync(collectionId, ct).ConfigureAwait(false)
+                                : throw new ArgumentException($"Invalid TMDB collection id: '{id}'."),
             "person"     => await GetPersonWithImagesAsync(id, ct).ConfigureAwait(false),
             _            => await GetMovieWithImagesAsync(id, ct).ConfigureAwait(false),
         };
